@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LMS - Client Onboarding Intake System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f1f5f9; color: #1e293b; padding: 2rem; }
+        
+        .container { max-width: 800px; margin: 0 auto; background: #ffffff; padding: 3rem; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .firm-header { text-align: center; margin-bottom: 2.5rem; border-bottom: 2px solid #0f172a; padding-bottom: 1rem; }
+        .firm-header h1 { font-size: 1.8rem; letter-spacing: 1px; color: #0f172a; }
+        .firm-header p { font-size: 0.9rem; color: #64748b; margin-top: 0.25rem; }
+        
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group.full-width { grid-column: span 2; }
+        
+        label { font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        input, textarea { padding: 0.75rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 1rem; color: #0f172a; width: 100%; }
+        input:focus, textarea:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+        textarea { resize: vertical; min-height: 120px; }
+        
+        .date-range { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        
+        /* Legal Agreement Section */
+        .legal-clause-box { background-color: #f8fafc; border-left: 4px solid #0f172a; padding: 1.5rem; margin: 2.5rem 0; border-radius: 0 8px 8px 0; }
+        .legal-clause-box p { font-size: 0.95rem; line-height: 1.6; color: #334155; font-style: italic; text-align: justify; }
+        
+        /* Signature Layout Box */
+        .signature-area { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 4rem; display: none; }
+        .sig-line { border-top: 1px solid #0f172a; text-align: center; padding-top: 0.5rem; margin-top: 4rem; font-size: 0.9rem; font-weight: 500; }
+        
+        /* Operation Buttons Block */
+        .action-bar { display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem; }
+        .btn { padding: 0.75rem 1.5rem; font-size: 1rem; font-weight: 600; border-radius: 6px; cursor: pointer; border: none; transition: background-color 0.2s; }
+        .btn-primary { background-color: #2563eb; color: #ffffff; }
+        .btn-primary:hover { background-color: #1d4ed8; }
+        .btn-secondary { background-color: #64748b; color: #ffffff; }
+        .btn-secondary:hover { background-color: #475569; }
+
+        /* ==========================================
+           PRINT ENGINE MEDIA STYLING CRITERIA 
+           ========================================== */
+        @media print {
+            body { background-color: #ffffff; padding: 0; color: #000000; }
+            .container { box-shadow: none; padding: 0; max-width: 100%; }
+            .action-bar { display: none; } /* Hide buttons on physical prints */
+            input, textarea { border: none; border-bottom: 1px dashed #64748b; border-radius: 0; padding: 0.25rem 0; background: transparent; }
+            .signature-area { display: grid; } /* Make signature block visible on paper */
+            .legal-clause-box { background-color: transparent; border-left: 2px solid #000; }
+        }
+    </style>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+    <div class="container">
+        <div class="firm-header">
+            <h1>ALOO ROMANOS & COMPANY ADVOCATES</h1>
+            <h1>AKVDA PLAZA, 6TH FLOOR</h1>
+            <h1>0703 971 141 / 0777 971141</h1>
+            <h1>INTSTRUCTION NOTE</h1>
+        </div>
+
+        <form id="intake-form">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="intake-date">System Entry Date</label>
+                    <input type="date" id="intake-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="client-name">Full Client Name / Entity</label>
+                    <input type="text" id="client-name" placeholder="John Doe or Company Ltd" required>
+                </div>
+                <div class="form-group">
+                    <label for="id-number">National ID / Registration Number</label>
+                    <input type="text" id="id-number" placeholder="ID or Reg No." required>
+                </div>
+                <div class="form-group">
+                    <label for="phone-number">Active Mobile Number</label>
+                    <input type="tel" id="phone-number" placeholder="e.g., +254..." required>
+                </div>
+                <div class="form-group full-width">
+                    <label>Date of Issuance of Instructions Duration</label>
+                    <div class="date-range">
+                        <input type="date" id="instruction-start" required>
+                        <input type="date" id="instruction-end" required>
+                    </div>
+                </div>
+                <div class="form-group full-width">
+                    <label for="nature-task">Nature of Task / Matter Brief Summary</label>
+                    <textarea id="nature-task" placeholder="Provide a detailed paragraph detailing the legal instructions, court prayers, or transactional briefs requested..." required></textarea>
+                </div>
+            </div>
+
+            <div class="legal-clause-box">
+                <p>
+                    The client agrees that they shall relinquish a third of payment agreed upon issuance of instructions 
+                    and in the event of withdrawal of instructions before completion, the client shall pay the law firm 
+                    Kshs 50,000.00 being moneys accrued during the matter.
+                </p>
+            </div>
+
+            <div class="signature-area" id="sig-container">
+                <div class="sig-line">Client / Authorized Representative Signature</div>
+                <div class="sig-line">Receiving Advocate / Secretary Sign & Stamp</div>
+            </div>
+
+            <div class="action-bar">
+                <button type="button" class="btn btn-secondary" id="print-btn">Print Intake Form</button>
+                <button type="submit" class="btn btn-primary" id="save-btn">Save & Register File</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
